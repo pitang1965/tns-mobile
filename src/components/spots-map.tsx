@@ -110,18 +110,24 @@ type StaticClusterPoolProps = {
   onPress: (cluster: ClusterData) => void;
 };
 
-// 同一ラベルのクラスタ専用プール。プールは伸ばすだけ(縮めるとアンマウントが
+// 全プール共通のサイズ決定。プールは伸ばすだけ(縮めるとアンマウントが
 // 起き、ゴーストの原因に戻る)。このレンダーで必要なサイズは即座に
-// effectivePoolSizeで使い、stateには「過去最大」を記録する(setStateは
+// 戻り値で使い、stateには「過去最大」を記録する(setStateは
 // 次のレンダーまで反映されないため、stateの値をそのまま使うと拡張前の
-// サイズでスロット割り当てが走ってしまう)
-function StaticClusterPool({ label, clusters, onPress }: StaticClusterPoolProps) {
+// サイズでスロット割り当てが走ってしまう)。修正はここ1か所に入れる
+function useGrowOnlyPoolSize(itemCount: number): number {
   const [poolSize, setPoolSize] = useState(0);
-  const needed = clusters.length === 0 ? 0 : clusters.length + 4;
+  const needed = itemCount === 0 ? 0 : itemCount + 4;
   const effectivePoolSize = Math.max(poolSize, needed);
   if (effectivePoolSize > poolSize) {
     setPoolSize(effectivePoolSize);
   }
+  return effectivePoolSize;
+}
+
+// 同一ラベルのクラスタ専用プール
+function StaticClusterPool({ label, clusters, onPress }: StaticClusterPoolProps) {
+  const effectivePoolSize = useGrowOnlyPoolSize(clusters.length);
 
   if (effectivePoolSize === 0) {
     return null;
@@ -183,14 +189,9 @@ type SpotPinPoolProps = {
   onPress: (spot: SpotV1) => void;
 };
 
-// 同一色のピン専用プール。伸ばすだけで縮めない(StaticClusterPoolと同じ理由)
+// 同一色のピン専用プール
 function SpotPinPool({ color, spots, onPress }: SpotPinPoolProps) {
-  const [poolSize, setPoolSize] = useState(0);
-  const needed = spots.length === 0 ? 0 : spots.length + 4;
-  const effectivePoolSize = Math.max(poolSize, needed);
-  if (effectivePoolSize > poolSize) {
-    setPoolSize(effectivePoolSize);
-  }
+  const effectivePoolSize = useGrowOnlyPoolSize(spots.length);
 
   if (effectivePoolSize === 0) {
     return null;
@@ -259,14 +260,9 @@ type MarkPinPoolProps = {
   onPress: (spot: SpotV1) => void;
 };
 
-// 同一種類の印マーカー専用プール。伸ばすだけで縮めない(StaticClusterPoolと同じ理由)
+// 同一種類の印マーカー専用プール
 function MarkPinPool({ mark, spots, onPress }: MarkPinPoolProps) {
-  const [poolSize, setPoolSize] = useState(0);
-  const needed = spots.length === 0 ? 0 : spots.length + 4;
-  const effectivePoolSize = Math.max(poolSize, needed);
-  if (effectivePoolSize > poolSize) {
-    setPoolSize(effectivePoolSize);
-  }
+  const effectivePoolSize = useGrowOnlyPoolSize(spots.length);
 
   if (effectivePoolSize === 0) {
     return null;
