@@ -19,7 +19,7 @@ export type MapItem =
 
 // Web Mercatorのタイル幅。superclusterのズームはこのタイル基準で定義される
 const TILE_SIZE = 256;
-// 画面は縦固定(app.json orientation: portrait)なので幅は一定
+// shortcut: 幅は起動時の1回だけ取得(縦固定なので通常は一定)、折りたたみ端末・分割画面に対応するならuseWindowDimensionsの幅をregionToZoom/zoomToLongitudeDeltaに渡す
 const MAP_WIDTH = Dimensions.get('window').width;
 
 // longitudeDeltaだけでなく画面幅も考慮しないと、supercluster側のズームが
