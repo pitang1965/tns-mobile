@@ -240,7 +240,8 @@ export default function NearbySpotsScreen() {
                 text={`オフライン: ${staleDays}日前に取得したデータを表示中`}
               />
             )}
-            {!currentLocationAvailable && (
+            {/* 取得中(pending)は失敗ではないので出さない */}
+            {location.status === 'unavailable' && (
               <NoticeBanner
                 tone="info"
                 text="現在地が使えないため、地図の中心から近い順に表示します"
