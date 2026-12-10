@@ -120,10 +120,13 @@ export default function NearbySpotsScreen() {
     if (!filtersActive) {
       return false;
     }
-    const west = region.longitude - region.longitudeDelta / 2;
-    const east = region.longitude + region.longitudeDelta / 2;
-    const south = region.latitude - region.latitudeDelta / 2;
-    const north = region.latitude + region.latitudeDelta / 2;
+    // use-clustersと同じく、ズームアウト時の負のdeltaで範囲が反転しないよう絶対値を使う
+    const halfLng = Math.abs(region.longitudeDelta) / 2;
+    const halfLat = Math.abs(region.latitudeDelta) / 2;
+    const west = region.longitude - halfLng;
+    const east = region.longitude + halfLng;
+    const south = region.latitude - halfLat;
+    const north = region.latitude + halfLat;
     return !filteredSpots.some((spot) => {
       const [lng, lat] = spot.coordinates;
       return lng >= west && lng <= east && lat >= south && lat <= north;
