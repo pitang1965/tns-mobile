@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, type Region } from 'react-native-maps';
 
@@ -26,6 +26,8 @@ type Props = {
   // ピンタップでスポットカードを開いている間は、タップしたピンが画面中央に
   // 来て中心マーカーに隠れることがあるため、中心マーカーを一時的に隠す
   hasSelectedSpot: boolean;
+  // タブ切替で地図がアンマウントされても「初回センタリング済み」を保つため親が持つ
+  centeredRef: RefObject<boolean>;
 };
 
 type ClusterData = Extract<MapItem, { kind: 'cluster' }>;
@@ -349,6 +351,7 @@ export function SpotsMap({
   onSelectSpot,
   usingMapCenter,
   hasSelectedSpot,
+  centeredRef,
 }: Props) {
   const mapRef = useRef<MapView>(null);
   const lastRegionUpdateRef = useRef(0);
@@ -360,7 +363,6 @@ export function SpotsMap({
   );
 
   // 現在地が初めて取れたら現在地周辺へ寄せる(以降のパン操作は妨げない)
-  const centeredRef = useRef(false);
   useEffect(() => {
     if (userCoords && !centeredRef.current) {
       centeredRef.current = true;
@@ -369,7 +371,7 @@ export function SpotsMap({
         600,
       );
     }
-  }, [userCoords]);
+  }, [userCoords, centeredRef]);
 
   const onClusterPress = (item: ClusterData) => {
     const zoom = Math.min(index.getClusterExpansionZoom(item.id), 16);

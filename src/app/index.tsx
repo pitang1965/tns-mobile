@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import type { Region } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -56,6 +56,7 @@ export default function NearbySpotsScreen() {
   const { spots, staleDays, isLoading, loadFailed, refresh } = useSpots();
   const location = useCurrentLocation();
   const [viewMode, setViewMode] = useState<ViewMode>('map');
+  const centeredRef = useRef(false);
   // 初期値は全種別ON。selectedTypesは表示する種別のホワイトリスト
   const [selectedTypes, setSelectedTypes] = useState<SpotType[]>(() => [...AllSpotTypes]);
   // クイック絞り込みは起動ごとに全OFF(全件表示)から始める。永続化しない
@@ -280,6 +281,7 @@ export default function NearbySpotsScreen() {
                 onSelectSpot={selectSpot}
                 usingMapCenter={usingMapCenter}
                 hasSelectedSpot={selectedSpot != null}
+                centeredRef={centeredRef}
               />
               {selectedSpot && (
                 <SpotCard
