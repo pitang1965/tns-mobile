@@ -40,5 +40,6 @@ test('入力文字列の車高変換: 空・不正・0以下は null、小数は
   assert.equal(parseVehicleHeightCm('abc'), null);
   assert.equal(parseVehicleHeightCm('0'), null);
   assert.equal(parseVehicleHeightCm('-5'), null);
+  assert.equal(parseVehicleHeightCm('0.4'), null);
   assert.equal(parseVehicleHeightCm(' 210.6 '), 211);
 });

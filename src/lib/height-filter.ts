@@ -12,14 +12,15 @@ export const DefaultVehicleHeightSettings: VehicleHeightSettings = {
   includeUnknownHeight: true,
 };
 
-// 入力文字列を車高(cm)に正規化する。空・不正・0以下は null(=フィルタ解除)。
+// 入力文字列を車高(cm)に正規化する。空・不正・丸めて0以下は null(=フィルタ解除)。
 export function parseVehicleHeightCm(input: string): number | null {
   const trimmed = input.trim();
   const num = Number(trimmed);
-  if (trimmed === '' || !Number.isFinite(num) || num <= 0) {
+  if (trimmed === '' || !Number.isFinite(num)) {
     return null;
   }
-  return Math.round(num);
+  const cm = Math.round(num);
+  return cm > 0 ? cm : null;
 }
 
 // スポットが車高フィルタを通過するか。tns-web の filterSpotsClientSide と同一ロジック:
