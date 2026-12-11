@@ -81,10 +81,9 @@ export function useClusters(spots: SpotV1[], region: Region) {
 
   const items = useMemo<MapItem[]>(() => {
     // 表示領域の1.5倍を対象にして、パン直後の空白を減らす。
-    // deltaはズームアウト時に負値で返ることがあるため絶対値で半径化し、
-    // bboxが反転(min>max)して空クエリになるのを防ぐ
-    const halfLng = Math.abs(region.longitudeDelta) * 0.75;
-    const halfLat = Math.abs(region.latitudeDelta) * 0.75;
+    // regionは受け取り口(normalizeRegion)で負のdeltaを補正済み
+    const halfLng = region.longitudeDelta * 0.75;
+    const halfLat = region.latitudeDelta * 0.75;
     const bbox: [number, number, number, number] = [
       region.longitude - halfLng,
       region.latitude - halfLat,

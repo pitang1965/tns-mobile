@@ -30,7 +30,7 @@ import { useSortOrigin, type SortOrigin } from '@/hooks/use-sort-origin';
 import { useSpotMarks } from '@/hooks/use-spot-marks';
 import { useSpots } from '@/hooks/use-spots';
 import { useVehicleHeight } from '@/hooks/use-vehicle-height';
-import { distanceKm, type LatLng } from '@/lib/geo';
+import { distanceKm, type LatLng, normalizeRegion, screenCenter } from '@/lib/geo';
 import { spotPassesHeightFilter, type VehicleHeightSettings } from '@/lib/height-filter';
 import { maybeRequestReviewForMarks } from '@/lib/review-prompt';
 
@@ -78,8 +78,8 @@ export default function NearbySpotsScreen() {
     () =>
       !usingMapCenter && coords
         ? coords
-        : { latitude: region.latitude, longitude: region.longitude },
-    [usingMapCenter, coords, region.latitude, region.longitude],
+        : screenCenter(region),
+    [usingMapCenter, coords, region],
   );
 
   const filteredSpots = useMemo(() => {
@@ -120,9 +120,8 @@ export default function NearbySpotsScreen() {
     if (!filtersActive) {
       return false;
     }
-    // use-clustersと同じく、ズームアウト時の負のdeltaで範囲が反転しないよう絶対値を使う
-    const halfLng = Math.abs(region.longitudeDelta) / 2;
-    const halfLat = Math.abs(region.latitudeDelta) / 2;
+    const halfLng = region.longitudeDelta / 2;
+    const halfLat = region.latitudeDelta / 2;
     const west = region.longitude - halfLng;
     const east = region.longitude + halfLng;
     const south = region.latitude - halfLat;
@@ -280,7 +279,7 @@ export default function NearbySpotsScreen() {
                 spots={filteredSpots}
                 marks={marks}
                 region={region}
-                onRegionChange={setRegion}
+                onRegionChange={(next) => setRegion(normalizeRegion(next))}
                 userCoords={location.coords}
                 onSelectSpot={selectSpot}
                 usingMapCenter={usingMapCenter}

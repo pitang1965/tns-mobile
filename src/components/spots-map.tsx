@@ -11,7 +11,7 @@ import {
 } from '@/constants/spot-marks';
 import { ProhibitedMarkerColor, SpotTypeColors } from '@/constants/spot-types';
 import { useClusters, zoomToLongitudeDelta, type MapItem } from '@/hooks/use-clusters';
-import type { LatLng } from '@/lib/geo';
+import { type LatLng, restorableRegion } from '@/lib/geo';
 
 type Props = {
   spots: SpotV1[];
@@ -392,7 +392,7 @@ export function SpotsMap({
       <MapView
         ref={mapRef}
         style={styles.map}
-        initialRegion={region}
+        initialRegion={restorableRegion(region)}
         // ジェスチャー完了時だけでなくズーム/パン中も間引きつつ再計算する。
         // 完了時のみだと、ピンチ中は古いズーム用の◯が貼り付いたままになり、
         // 指を離した瞬間に中間段階を飛ばして最終形へジャンプして見える
